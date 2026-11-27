@@ -722,7 +722,7 @@ export default function HomePage() {
 
                       <div className="svc-detail-body">
                         <span className="svc-detail-num">{svc.num}</span>
-                        <div className="svc-detail-name" dangerouslySetInnerHTML={{ __html: svc.name.replace('بناء متجر', 'بناء متجر<br>').replace('تحسين معدل', 'تحسين معدل<br>').replace('باقة الهوية', 'باقة الهوية<br>').replace('وصف منتجات', 'وصف منتجات<br>').replace('إدارة متجرك', 'إدارة متجرك<br>').replace('تصميم 15', 'تصميم 15<br>').replace('تصميم موقع تعريفي', 'تصميم موقع<br>تعريفي') }} />
+                        <div className="svc-detail-name">{svc.name.replace('بناء متجر', 'بناء متجر\n').replace('تحسين معدل', 'تحسين معدل\n').replace('باقة الهوية', 'باقة الهوية\n').replace('وصف منتجات', 'وصف منتجات\n').replace('إدارة متجرك', 'إدارة متجرك\n').replace('تصميم 15', 'تصميم 15\n').replace('تصميم موقع تعريفي', 'تصميم موقع\nتعريفي').split('\n').map((part, i) => (<React.Fragment key={i}>{i > 0 && <br />}{part}</React.Fragment>))}</div>
                         <p className="svc-detail-desc">{svc.desc}</p>
                         
                         <div className={`includes-label ${svc.labelClass || ''}`}>ماذا تشمل الخدمة</div>
