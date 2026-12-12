@@ -8,28 +8,47 @@ const nextConfig: NextConfig = {
   typescript: {
     ignoreBuildErrors: false,
   },
-  // Allow access to remote image placeholder.
+  // Only allow the exact remote images the site uses. A wildcard on a public
+  // upload host (e.g. i.imgur.com/**) lets anyone push attacker-chosen files
+  // through the server-side image optimizer.
   images: {
     remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: 'picsum.photos',
-        port: '',
-        pathname: '/**', // This allows any path under the hostname
-      },
-      {
-        protocol: 'https',
+      ...[
+        '/sD9iVJr.jpeg',
+        '/xPfHVgu.png',
+        '/VFCVLrn.png',
+        '/memaUyt.png',
+        '/Ucv9ZHJ.png',
+        '/gwW146J.png',
+      ].map((pathname) => ({
+        protocol: 'https' as const,
         hostname: 'i.imgur.com',
         port: '',
-        pathname: '/**',
-      },
+        pathname,
+      })),
       {
         protocol: 'https',
         hostname: 'saudipedia.com',
         port: '',
-        pathname: '/**',
+        pathname: '/var/site/storage/images/**',
       },
     ],
+    dangerouslyAllowSVG: false,
+  },
+  poweredByHeader: false,
+  async headers() {
+    return [
+      {
+        source: '/:path*',
+        headers: [
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+          { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains' },
+          { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+        ],
+      },
+    ];
   },
 //   output: 'standalone',
   webpack: (config, {dev}) => {
