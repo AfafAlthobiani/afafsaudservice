@@ -49,11 +49,12 @@ import {
 import { ServiceItem, PortfolioItem, CouponItem } from '@/lib/types';
 
 // Import Static Datasets
-import { services, portfolioItems, faqItems, faqBrandItems, coupons } from '@/lib/data';
+import { services, portfolioItems, faqItems, faqBrandItems, coupons, testimonials } from '@/lib/data';
 
 // Import Custom Modular Components
 import { LazyPortMock } from '@/components/lazy-port-mock';
 import { AnimatedCounter } from '@/components/animated-counter';
+import { ServiceRequestModal } from '@/components/service-request-modal';
 
 // Tag styling helper for dynamic platform and category colors
 const getTagStyles = (tag: string, theme: 'dark' | 'light') => {
@@ -289,8 +290,17 @@ export default function HomePage() {
   // Expanded FAQ items tracker (index-based)
   const [expandedFaqs, setExpandedFaqs] = useState<number[]>([]);
 
-  // Services category filter state: 'all' | 'store' | 'landing_web' | 'brand_design'
+  // Services category filter state: 'all' | 'store' | 'landing_web' | 'brand_design' | 'marketing'
   const [servicesFilter, setServicesFilter] = useState<string>('all');
+
+  // Smart Service Request Modal state
+  const [isOrderModalOpen, setIsOrderModalOpen] = useState<boolean>(false);
+  const [orderInitialServiceId, setOrderInitialServiceId] = useState<string | null>(null);
+
+  const openOrderModal = (serviceId: string | null = null) => {
+    setOrderInitialServiceId(serviceId);
+    setIsOrderModalOpen(true);
+  };
 
   // Coupon category filter state
   const [couponFilter, setCouponFilter] = useState<'all' | 'theme' | 'app' | 'salla'>('all');
@@ -332,6 +342,10 @@ export default function HomePage() {
         return <Rocket className={className} />;
       case 'svc-8':
         return <Briefcase className={className} />;
+      case 'svc-9':
+        return <Share2 className={className} />;
+      case 'svc-10':
+        return <TrendingUp className={className} />;
       default:
         return <ShoppingBag className={className} />;
     }
@@ -697,10 +711,15 @@ export default function HomePage() {
                 >
                   هويات وتصاميم
                 </button>
+                <button
+                  className={`tab ${servicesFilter === 'marketing' ? 'active' : ''}`}
+                  onClick={() => setServicesFilter('marketing')}
+                  id="tab-svc-marketing"
+                >
+                  تسويق وسوشيال ميديا
+                </button>
               </div>
 
-              <div className="scroll-hint">اسحب للاستكشاف</div>
-              
               <div className="services-scroll-wrap">
                 {services
                   .filter((svc) => servicesFilter === 'all' || svc.category === servicesFilter)
@@ -722,7 +741,7 @@ export default function HomePage() {
 
                       <div className="svc-detail-body">
                         <span className="svc-detail-num">{svc.num}</span>
-                        <div className="svc-detail-name" dangerouslySetInnerHTML={{ __html: svc.name.replace('بناء متجر', 'بناء متجر<br>').replace('تحسين معدل', 'تحسين معدل<br>').replace('باقة الهوية', 'باقة الهوية<br>').replace('وصف منتجات', 'وصف منتجات<br>').replace('إدارة متجرك', 'إدارة متجرك<br>').replace('تصميم 15', 'تصميم 15<br>').replace('تصميم موقع تعريفي', 'تصميم موقع<br>تعريفي') }} />
+                        <div className="svc-detail-name" dangerouslySetInnerHTML={{ __html: svc.name.replace('بناء متجر', 'بناء متجر<br>').replace('تحسين معدل', 'تحسين معدل<br>').replace('باقة الهوية', 'باقة الهوية<br>').replace('وصف منتجات', 'وصف منتجات<br>').replace('إدارة متجرك', 'إدارة متجرك<br>').replace('تصميم 15', 'تصميم 15<br>').replace('تصميم موقع تعريفي', 'تصميم موقع<br>تعريفي').replace('إدارة حسابات', 'إدارة حسابات<br>').replace('إعداد خطة', 'إعداد خطة<br>') }} />
                         <p className="svc-detail-desc">{svc.desc}</p>
                         
                         <div className={`includes-label ${svc.labelClass || ''}`}>ماذا تشمل الخدمة</div>
@@ -745,17 +764,18 @@ export default function HomePage() {
                           <span className="text-[10px] text-[var(--muted)] opacity-85 font-semibold leading-normal">السعر والاتفاق الفني</span>
                           <span className="text-[var(--pur-light)] font-bold text-[13px] leading-normal">حسب نطاق وإبداع المتطلبات</span>
                         </div>
-                        <a
-                          href={`https://wa.me/966592843956?text=${encodeURIComponent(svc.waText)}`}
-                          className="wa-btn whitespace-nowrap"
-                          target="_blank"
-                          rel="noreferrer"
+                        <button
+                          type="button"
+                          className="wa-btn whitespace-nowrap cursor-pointer border-0"
                           id={`btn-order-svc-${svc.id}`}
-                          onClick={(e) => e.stopPropagation()}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            openOrderModal(svc.id);
+                          }}
                         >
                           {renderWaIcon()}
                           اطلب الآن
-                        </a>
+                        </button>
                       </div>
                     </div>
                   ))}
@@ -878,6 +898,64 @@ export default function HomePage() {
                 </div>
               </div>
 
+              {/* ── Testimonials: آراء العملاء ── */}
+              <div id="testimonials-section" className="mt-14 mb-10" dir="rtl">
+                <div className="section-header">
+                  <div className="section-dot" />
+                  <div className="section-title">آراء العملاء</div>
+                  <div className="section-line" />
+                </div>
+
+                <div className="text-center mb-6 px-4">
+                  <p className="text-[12px] text-[var(--muted)] max-w-lg mx-auto leading-relaxed">
+                    تجارب مختارة توضح أسلوب العمل والنتائج — نماذج جاهزة للتحديث بآراء عملائك الفعلية في أي وقت.
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  {testimonials.map((item) => (
+                    <div
+                      key={item.id}
+                      className={`rounded-2xl border p-5 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 ${
+                        theme === 'dark'
+                          ? 'bg-[#13111A]/90 border-[rgba(126,104,171,0.18)] hover:border-[rgba(201,127,181,0.35)]'
+                          : 'bg-white border-[rgba(126,104,171,0.16)] shadow-sm hover:border-[rgba(201,127,181,0.45)]'
+                      }`}
+                    >
+                      <div>
+                        <div className="flex items-center justify-between gap-2 mb-3">
+                          <div className="flex items-center gap-0.5 text-[#F5B942]">
+                            {Array.from({ length: item.rating }).map((_, idx) => (
+                              <Star key={idx} className="w-3.5 h-3.5 fill-current" />
+                            ))}
+                          </div>
+                          <span className="text-[10px] font-semibold text-[#C97FB5] bg-[rgba(201,127,181,0.1)] border border-[rgba(201,127,181,0.2)] px-2 py-0.5 rounded-full">
+                            {item.service}
+                          </span>
+                        </div>
+                        <p className="text-[12.5px] leading-relaxed text-[var(--text)] opacity-90 mb-4">
+                          &laquo;{item.quote}&raquo;
+                        </p>
+                      </div>
+
+                      <div className="flex items-center gap-3 pt-3 border-t border-[var(--border)]">
+                        <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#7E68AB]/30 to-[#C97FB5]/30 border border-[rgba(201,127,181,0.25)] flex items-center justify-center text-[11px] font-bold text-[var(--pur-light)] shrink-0">
+                          {item.initials}
+                        </div>
+                        <div className="min-w-0">
+                          <div className="text-[12.5px] font-bold text-[var(--text)] truncate">
+                            {item.name}
+                          </div>
+                          <div className="text-[10.5px] text-[var(--muted)] truncate">
+                            {item.role}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
               {/* Consultation CTA block */}
               <div className="cta-section grid grid-cols-1 md:grid-cols-[1fr_auto] gap-6 items-center text-center md:text-right">
                 <div className="flex flex-col items-center md:items-start">
@@ -897,16 +975,15 @@ export default function HomePage() {
                   </p>
                 </div>
                 <div className="w-full md:w-auto">
-                  <a
-                    href="https://wa.me/966592843956?text=هلا عفاف سعود! أبي تساعدوني أختار الخدمة المناسبة 💼"
-                    className="wa-btn lg w-full md:w-auto justify-center px-8"
-                    target="_blank"
-                    rel="noreferrer"
+                  <button
+                    type="button"
+                    className="wa-btn lg w-full md:w-auto justify-center px-8 cursor-pointer border-0"
                     id="btn-general-consult"
+                    onClick={() => openOrderModal(null)}
                   >
                     {renderWaIcon('wa-icon lg')}
-                    تواصل الآن
-                  </a>
+                    جهّز طلبك الآن
+                  </button>
                 </div>
               </div>
 
@@ -1946,6 +2023,15 @@ export default function HomePage() {
           </motion.button>
         )}
       </AnimatePresence>
+
+      {/* Smart Service Request Modal */}
+      <ServiceRequestModal
+        isOpen={isOrderModalOpen}
+        onClose={() => setIsOrderModalOpen(false)}
+        services={services}
+        initialServiceId={orderInitialServiceId}
+        theme={theme}
+      />
 
     </div>
   );

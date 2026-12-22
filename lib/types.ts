@@ -6,7 +6,7 @@ export interface ServiceItem {
   name: string;
   desc: string;
   duration: string;
-  price: number;
+  price?: number;
   oldPrice?: number;
   featured: boolean;
   includes: string[];
@@ -20,7 +20,7 @@ export interface ServiceItem {
   labelClass?: string;
   listClass?: string;
   priceClass?: string;
-  category: 'store' | 'landing_web' | 'brand_design';
+  category: 'store' | 'landing_web' | 'brand_design' | 'marketing';
 }
 
 export interface PortfolioItem {
@@ -51,4 +51,14 @@ export interface CouponItem {
   subMarketer?: string;
   status: 'active' | 'inactive';
   link: string;
+}
+
+export interface TestimonialItem {
+  id: string;
+  name: string;
+  role: string;
+  service: string;
+  quote: string;
+  rating: number;
+  initials: string;
 }
