@@ -293,6 +293,15 @@ export default function HomePage() {
   // Services category filter state: 'all' | 'store' | 'landing_web' | 'brand_design' | 'marketing'
   const [servicesFilter, setServicesFilter] = useState<string>('all');
 
+  // Expanded service cards tracker (for showing extra bullet points under "التفاصيل")
+  const [expandedServiceIds, setExpandedServiceIds] = useState<string[]>([]);
+
+  const toggleServiceDetails = (id: string) => {
+    setExpandedServiceIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
   // Smart Service Request Modal state
   const [isOrderModalOpen, setIsOrderModalOpen] = useState<boolean>(false);
   const [orderInitialServiceId, setOrderInitialServiceId] = useState<string | null>(null);
@@ -607,10 +616,10 @@ export default function HomePage() {
             <div className="wrap">
               <div className="hero">
                 <div className="hero-tag">عفاف سعود</div>
-                <h1 className="hero-title">
-                  براندك
+                <h1 className="hero-title !text-[25px] sm:!text-[30px] md:!text-[38px] lg:!text-[42px] !leading-[1.4] max-w-3xl mx-auto">
+                  أبني متجرك على سلة وزد وشوبفاي،
                   <br />
-                  <span>يبدأ من هنا ✦</span>
+                  <span>من الهوية حتى الإطلاق</span>
                 </h1>
                 <p className="hero-sub flex items-center justify-center gap-1.5 flex-wrap">
                   <span>متاجر إلكترونية، هويات بصرية، وبناء حلول نمو رقمية متكاملة</span>
@@ -626,7 +635,7 @@ export default function HomePage() {
                   </div>
                   <div className="stat">
                     <span className="stat-num">سلة</span>
-                    <span className="stat-label">زد · Shopify</span>
+                    <span className="stat-label">زد · شوبفاي</span>
                   </div>
                   <div className="stat">
                     <a href="https://s.salla.sa/experts/service-provider/1744104089" target="_blank" rel="noreferrer" className="no-underline flex flex-col items-center justify-center">
@@ -677,7 +686,7 @@ export default function HomePage() {
 
               <div className="section-header">
                 <div className="section-dot" />
-                <div className="section-title">خدماتنا</div>
+                <h2 className="section-title">خدماتنا</h2>
                 <div className="section-line" />
               </div>
 
@@ -723,11 +732,24 @@ export default function HomePage() {
               <div className="services-scroll-wrap">
                 {services
                   .filter((svc) => servicesFilter === 'all' || svc.category === servicesFilter)
-                  .map((svc: ServiceItem) => (
+                  .map((svc: ServiceItem) => {
+                    const isExpanded = expandedServiceIds.includes(svc.id);
+                    const hasMore = svc.includes.length > 4;
+                    const visibleIncludes = isExpanded ? svc.includes : svc.includes.slice(0, 4);
+                    const hiddenCount = svc.includes.length - 4;
+
+                    return (
                     <div
                       key={svc.id}
-                      className={`svc-detail-card transition-all duration-300 ${svc.featured ? 'featured' : ''}`}
+                      className={`svc-detail-card ${svc.featured ? 'featured' : ''}`}
                       id={`svc-card-${svc.id}`}
+                      onMouseMove={(e) => {
+                        const rect = e.currentTarget.getBoundingClientRect();
+                        const x = e.clientX - rect.left;
+                        const y = e.clientY - rect.top;
+                        e.currentTarget.style.setProperty('--mx', `${x}px`);
+                        e.currentTarget.style.setProperty('--my', `${y}px`);
+                      }}
                     >
                       <div className={`svc-stripe ${svc.stripeClass || (svc.featured ? 'accent-stripe' : '')}`} />
                       <div className="svc-detail-header">
@@ -741,15 +763,35 @@ export default function HomePage() {
 
                       <div className="svc-detail-body">
                         <span className="svc-detail-num">{svc.num}</span>
-                        <div className="svc-detail-name" dangerouslySetInnerHTML={{ __html: svc.name.replace('بناء متجر', 'بناء متجر<br>').replace('تحسين معدل', 'تحسين معدل<br>').replace('باقة الهوية', 'باقة الهوية<br>').replace('وصف منتجات', 'وصف منتجات<br>').replace('إدارة متجرك', 'إدارة متجرك<br>').replace('تصميم 15', 'تصميم 15<br>').replace('تصميم موقع تعريفي', 'تصميم موقع<br>تعريفي').replace('إدارة حسابات', 'إدارة حسابات<br>').replace('إعداد خطة', 'إعداد خطة<br>') }} />
+                        <h3 className="svc-detail-name" dangerouslySetInnerHTML={{ __html: svc.name.replace('بناء متجر', 'بناء متجر<br>').replace('تحسين معدل', 'تحسين معدل<br>').replace('باقة الهوية', 'باقة الهوية<br>').replace('وصف منتجات', 'وصف منتجات<br>').replace('إدارة متجرك', 'إدارة متجرك<br>').replace('تصميم 15', 'تصميم 15<br>').replace('تصميم موقع تعريفي', 'تصميم موقع<br>تعريفي').replace('إدارة حسابات', 'إدارة حسابات<br>').replace('إعداد خطة', 'إعداد خطة<br>') }} />
                         <p className="svc-detail-desc">{svc.desc}</p>
                         
                         <div className={`includes-label ${svc.labelClass || ''}`}>ماذا تشمل الخدمة</div>
                         <ul className={`includes-list ${svc.listClass || (svc.featured ? 'accent-list' : '')}`}>
-                          {svc.includes.map((inc, index) => (
+                          {visibleIncludes.map((inc, index) => (
                             <li key={index}>{inc}</li>
                           ))}
                         </ul>
+
+                        {hasMore && (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              toggleServiceDetails(svc.id);
+                            }}
+                            aria-expanded={isExpanded}
+                            id={`btn-toggle-svc-details-${svc.id}`}
+                            className="inline-flex items-center gap-1.5 self-start mb-3.5 text-[12.5px] font-semibold text-[var(--pur-light)] hover:text-[var(--accent)] transition-colors cursor-pointer bg-transparent border-0 p-0"
+                          >
+                            <span>{isExpanded ? 'إخفاء التفاصيل' : `التفاصيل (+${hiddenCount})`}</span>
+                            {isExpanded ? (
+                              <ChevronUp className="w-3.5 h-3.5" />
+                            ) : (
+                              <ChevronDown className="w-3.5 h-3.5" />
+                            )}
+                          </button>
+                        )}
 
                         <div className="suitable-label">مناسب لـ</div>
                         <div className="suitable-tags">
@@ -759,14 +801,43 @@ export default function HomePage() {
                         </div>
                       </div>
 
-                      <div className="svc-detail-footer flex items-center justify-between mt-4">
-                        <div className="text-[12px] font-medium text-[var(--muted)] flex flex-col">
-                          <span className="text-[10px] text-[var(--muted)] opacity-85 font-semibold leading-normal">السعر والاتفاق الفني</span>
-                          <span className="text-[var(--pur-light)] font-bold text-[13px] leading-normal">حسب نطاق وإبداع المتطلبات</span>
+                      <div className="svc-detail-footer flex flex-wrap items-center justify-between gap-3 mt-4" dir="rtl">
+                        <div className="min-w-0 flex flex-col gap-0.5">
+                          <span className="text-[11px] text-[var(--muted)] font-semibold leading-tight">
+                            السعر
+                          </span>
+                          {svc.price != null ? (
+                            <div className="flex flex-wrap items-baseline gap-x-1 gap-y-0.5 leading-tight">
+                              <span className="text-[11.5px] font-medium text-[var(--muted)]">
+                                يبدأ من
+                              </span>
+                              <span
+                                className={`text-[21px] sm:text-[22px] font-extrabold tracking-tight leading-none tabular-nums ${
+                                  svc.priceClass === 'green-price'
+                                    ? 'text-[var(--green)]'
+                                    : 'text-[var(--pur-light)]'
+                                }`}
+                              >
+                                {svc.price.toLocaleString('en-US')}
+                              </span>
+                              <span className="text-[11.5px] font-medium text-[var(--text)] opacity-85">
+                                ريالاً
+                              </span>
+                              {svc.priceSuffix && (
+                                <span className="text-[11px] font-medium text-[var(--muted)] whitespace-nowrap">
+                                  {svc.priceSuffix}
+                                </span>
+                              )}
+                            </div>
+                          ) : (
+                            <span className="text-[var(--pur-light)] font-bold text-[13px] leading-normal">
+                              حسب نطاق العمل
+                            </span>
+                          )}
                         </div>
                         <button
                           type="button"
-                          className="wa-btn whitespace-nowrap cursor-pointer border-0"
+                          className="wa-btn whitespace-nowrap shrink-0 cursor-pointer border-0"
                           id={`btn-order-svc-${svc.id}`}
                           onClick={(e) => {
                             e.stopPropagation();
@@ -778,8 +849,17 @@ export default function HomePage() {
                         </button>
                       </div>
                     </div>
-                  ))}
+                    );
+                  })}
               </div>
+
+              <p
+                id="services-pricing-note"
+                className="text-[12.5px] leading-relaxed text-[var(--muted)] text-center max-w-2xl mx-auto mt-1 mb-6 px-4"
+                dir="rtl"
+              >
+                السعر النهائي حسب نطاق العمل، ويُحدد كتابياً قبل البدء. لا يشمل اشتراك المنصة أو الثيم أو الدومين أو الاستضافة.
+              </p>
 
               {/* ── Process: آلية وخطوات العمل ── */}
               <div id="work-process-steps-section" className="mt-14 mb-8" dir="rtl">
@@ -902,7 +982,7 @@ export default function HomePage() {
               <div id="testimonials-section" className="mt-14 mb-10" dir="rtl">
                 <div className="section-header">
                   <div className="section-dot" />
-                  <div className="section-title">آراء العملاء</div>
+                  <h2 className="section-title">آراء العملاء</h2>
                   <div className="section-line" />
                 </div>
 

@@ -16,7 +16,7 @@ interface ServiceRequestModalProps {
 const PLATFORMS = [
   'سلة',
   'زد',
-  'Shopify',
+  'شوبفاي',
   'موقع مستقل',
   'سوشيال ميديا',
   'غير محدد حالياً',

@@ -7,6 +7,7 @@ export interface ServiceItem {
   desc: string;
   duration: string;
   price?: number;
+  priceSuffix?: string;
   oldPrice?: number;
   featured: boolean;
   includes: string[];
