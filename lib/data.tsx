@@ -1,14 +1,14 @@
 import React from 'react';
 import Image from 'next/image';
-import { ServiceItem, PortfolioItem, FaqItem, CouponItem, TestimonialItem } from './types';
+import { ServiceItem, PortfolioItem, FaqItem, CouponItem } from './types';
 
 export const services: ServiceItem[] = [
   {
     id: 'svc-1',
-    num: 'SERVICE · 01 · يوم عمل ⏱ 7-10',
+    num: 'SERVICE · 01',
     name: 'بناء متجر إلكتروني متكامل وجاهز للإطلاق',
     desc: 'إنشاء متجر إلكتروني احترافي على منصة سلة، زد، أو شوبفاي — مع التركيز على مرونة الاستخدام وتوفير تجربة تصفح مريحة.',
-    duration: '⏱ 7-10 أيام',
+    duration: '7–10 أيام عمل',
     price: 899,
     oldPrice: 1500,
     featured: true,
@@ -32,10 +32,10 @@ export const services: ServiceItem[] = [
   },
   {
     id: 'svc-3',
-    num: 'SERVICE · 03 . يوم عمل ⏱ 10 - 15',
+    num: 'SERVICE · 03',
     name: 'باقة الهوية البصرية والاستراتيجية الرقمية',
     desc: 'صناعة هوية بصرية مميزة ومتكاملة تعزز حضور علامتك التجارية، مصحوبة بخطة محتوى وقنوات تواصل واضحة.',
-    duration: '⏱ 10-14 يوم',
+    duration: '10–15 يوم عمل',
     price: 1199,
     oldPrice: 3125,
     featured: false,
@@ -54,10 +54,10 @@ export const services: ServiceItem[] = [
   },
   {
     id: 'svc-4',
-    num: 'SERVICE · 04 . ســاعة عـمل ⏱ 10 - 15',
+    num: 'SERVICE · 04',
     name: 'كتابة مواصفات وأوصاف المنتجات لـ SEO والتسويق',
     desc: 'نعيد صياغة وكتابة تفاصيل منتجاتك بطريقة توازن بين وضوح الفائدة التسويقية للزبائن والتهيئة الفنية لتسهيل ظهورها بمحركات البحث.',
-    duration: '✦ جديد',
+    duration: '10–15 ساعة عمل',
     price: 249,
     priceSuffix: 'لـ10 منتجات',
     oldPrice: 50,
@@ -84,10 +84,10 @@ export const services: ServiceItem[] = [
   },
   {
     id: 'svc-5',
-    num: 'SERVICE · 05 · يوم عمل ⏱ 30 - 01',
+    num: 'SERVICE · 05',
     name: 'دعم وتشغيل المتجر الإلكتروني لمدة 30 يوم',
     desc: 'إشراف ومراقبة مستمرة وسد الاحتياج التشغيلي اليومي لمتجرك — تفرغ لأعمالك ودع إدارة التفاصيل التقنية والروتينية للمتجر على كفاءة متخصصة مع تزويدك بتقارير متابعة دورية.',
-    duration: '✦ جديد',
+    duration: '30 يوم',
     price: 799,
     priceSuffix: 'شهرياً',
     oldPrice: 1200,
@@ -112,10 +112,10 @@ export const services: ServiceItem[] = [
   },
   {
     id: 'svc-6',
-    num: 'SERVICE · 06 . يوم عمل ⏱ 05 - 08',
+    num: 'SERVICE · 06',
     name: 'تصميم وبناء 15 منشور لمنصات التواصل الاجتماعي',
     desc: 'حسابات علامتك هي بوابتك الأساسية للجمهور — نعد ونصمم 15 نموذجاً يجسد فلسفة علامتك ويرتقي بأسلوب تقديم رسائلك.',
-    duration: '✦ جديد',
+    duration: '5–8 أيام عمل',
     price: 449,
     oldPrice: 500,
     featured: false,
@@ -136,10 +136,10 @@ export const services: ServiceItem[] = [
   },
   {
     id: 'svc-7',
-    num: 'SERVICE · 07 · يوم عمل ⏱ 04 - 07',
+    num: 'SERVICE · 07',
     name: 'تصميم صفحة هبوط لمنتج واحد (Landing Page)',
     desc: 'تصميم مميز ومعد لصفحة هبوط تركز على منتج محدد أو حملة دعائية محددة لتسهيل فهم خصائص السلعة وتيسير رغبة الشراء لدى متصفحي الحملة.',
-    duration: '⏱ 4-7 أيام',
+    duration: '4–7 أيام عمل',
     price: 599,
     oldPrice: 1000,
     featured: true,
@@ -162,10 +162,10 @@ export const services: ServiceItem[] = [
   },
   {
     id: 'svc-8',
-    num: 'SERVICE · 08 · يوم عمل ⏱ 07 - 12',
+    num: 'SERVICE · 08',
     name: 'بناء وتصميم موقع تعريفي متكامل للمؤسسات والشركات',
     desc: 'تصميم وتطوير موقع ويب تعريفي يعبر بصدق واحترافية وبشكل ملموس عن خدمات شركتك ومجال تميزها لرفع رصيد الثقة المهنية أمام الشركاء والعملاء.',
-    duration: '⏱ 7-12 يوم',
+    duration: '7–12 يوم عمل',
     price: 1499,
     oldPrice: 1900,
     featured: true,
@@ -189,10 +189,10 @@ export const services: ServiceItem[] = [
   },
   {
     id: 'svc-9',
-    num: 'SERVICE · 09 · يوم عمل ⏱ 30 - 01',
+    num: 'SERVICE · 09',
     name: 'إدارة حسابات السوشيال ميديا',
     desc: 'إدارة متكاملة لحسابات علامتك التجارية على منصات التواصل الاجتماعي — من التخطيط وصناعة المحتوى حتى الجدولة والمتابعة الشهرية لتعزيز حضورك وتفاعلك مع جمهورك.',
-    duration: '✦ جديد',
+    duration: 'شهري',
     featured: true,
     badge: '✦ جديد',
     includes: [
@@ -214,10 +214,10 @@ export const services: ServiceItem[] = [
   },
   {
     id: 'svc-10',
-    num: 'SERVICE · 10 · يوم عمل ⏱ 05 - 07',
+    num: 'SERVICE · 10',
     name: 'إعداد خطة تسويقية متكاملة',
     desc: 'خارطة طريق تسويقية واضحة ومدروسة لمشروعك أو متجرك تساعدك على فهم جمهورك واختيار القنوات الأنسب وتنظيم حملاتك ومحتواك لدعم نمو المبيعات.',
-    duration: '✦ جديد',
+    duration: '5–7 أيام عمل',
     featured: false,
     badge: '✦ جديد',
     includes: [
@@ -237,6 +237,59 @@ export const services: ServiceItem[] = [
 ];
 
 export const portfolioItems: PortfolioItem[] = [
+  {
+    id: 'port-teeeb',
+    cat: 'store',
+    type: 'متجر إلكتروني - سلة',
+    name: 'إعادة تصميم متجر طيب للعطور',
+    tags: ['سلة', 'تصميم الواجهة', 'بنرات', 'SEO'],
+    mockType: 'store',
+    wide: true,
+    aspectRatio: '2880/1665',
+    previewUrl: 'https://teeebstore.com/',
+    customMockUp: (
+      <div className="port-mock-inner !p-0 w-full h-full overflow-hidden relative">
+        <Image
+          src="/assets/aistudio/___-___-_____07a5e77e.jpg"
+          alt="إعادة تصميم متجر طيب للعطور"
+          fill
+          className="object-contain object-center select-none"
+          priority
+        />
+      </div>
+    )
+  },
+  {
+    id: 'port-sparkmate-social',
+    cat: 'marketing',
+    type: 'تسويق وسوشل ميديا',
+    name: 'إدارة السوشل ميديا لشركة رفيق اللمعة | SparkMate',
+    desc: 'مسؤولة عن إدارة حسابات التواصل وتصميم المنشورات والستوري وأغلفة الهايلايت',
+    tags: ['إدارة حسابات', 'تصميم منشورات', 'ستوري وهايلايت'],
+    mockType: 'marketing',
+    wide: true,
+    aspectRatio: '16/9',
+    galleryImages: [
+      {
+        src: '/assets/aistudio/sparkmate-mockup-01_711ea27e.jpg',
+        alt: 'تصميم السوشال ميديا والستوري وأغلفة الهايلايت لشركة رفيق اللمعة | SparkMate'
+      },
+      {
+        src: '/assets/aistudio/sparkmate-mockup-04_7e5fc36a.jpg',
+        alt: 'مجموعة منشورات السوشال ميديا لشركة رفيق اللمعة | SparkMate'
+      }
+    ],
+    customMockUp: (
+      <div className="port-mock-inner !p-0 w-full h-full overflow-hidden relative">
+        <Image
+          src="/assets/aistudio/sparkmate-mockup-01_711ea27e.jpg"
+          alt="إدارة السوشل ميديا لشركة رفيق اللمعة | SparkMate"
+          fill
+          className="object-contain object-center select-none"
+        />
+      </div>
+    )
+  },
   {
     id: 'port-1',
     cat: 'store',
@@ -285,6 +338,7 @@ export const portfolioItems: PortfolioItem[] = [
     tags: ['زد', 'CSS مخصص'],
     mockType: 'store',
     status: 'تحت التنفيذ',
+    hidden: true,
     customMockUp: (
       <div className="port-mock-inner">
         <div className="w-[65%] h-[5px] rounded-[3px] bg-[rgba(169,144,212,0.2)] mb-[7px]" />
@@ -712,34 +766,4 @@ export const coupons: CouponItem[] = [
     status: 'active',
     link: 'https://mtjr.at/Mw_e9yLiRu'
   }
-];
-
-export const testimonials: TestimonialItem[] = [
-  {
-    id: 'test-1',
-    name: 'نورة القحطاني',
-    role: 'مؤسسة متجر عناية وتجميل · سلة',
-    service: 'بناء متجر إلكتروني',
-    quote: 'التجربة كانت سلسة جداً من أول استشارة حتى إطلاق المتجر. الترتيب والتنسيق على الجوال ممتاز، وكل ملاحظة كانت تُنفذ بسرعة واحترافية.',
-    rating: 5,
-    initials: 'نق',
-  },
-  {
-    id: 'test-2',
-    name: 'خالد الدوسري',
-    role: 'صاحب علامة تجارية ناشئة',
-    service: 'الهوية البصرية والتصاميم',
-    quote: 'صممت لي الهوية البصرية وقوالب السوشيال ميديا بشكل متناسق رفع من ثقة العملاء بالبراند من أول يوم إطلاق. شغل مرتب وواضح.',
-    rating: 5,
-    initials: 'خد',
-  },
-  {
-    id: 'test-3',
-    name: 'ريم الشمري',
-    role: 'مديرة متجر هدايا · زد',
-    service: 'تسويق وسوشيال ميديا',
-    quote: 'الخطة التسويقية وتنظيم المحتوى اختصرا عليّ وقتاً كبيراً ووضحوا لي كيف أوجه عروضي وحملاتي بشكل منظم ومدروس.',
-    rating: 5,
-    initials: 'رش',
-  },
 ];

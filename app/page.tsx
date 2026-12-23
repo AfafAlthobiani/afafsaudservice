@@ -49,12 +49,13 @@ import {
 import { ServiceItem, PortfolioItem, CouponItem } from '@/lib/types';
 
 // Import Static Datasets
-import { services, portfolioItems, faqItems, faqBrandItems, coupons, testimonials } from '@/lib/data';
+import { services, portfolioItems, faqItems, faqBrandItems, coupons } from '@/lib/data';
 
 // Import Custom Modular Components
 import { LazyPortMock } from '@/components/lazy-port-mock';
 import { AnimatedCounter } from '@/components/animated-counter';
 import { ServiceRequestModal } from '@/components/service-request-modal';
+import { PortfolioGalleryModal } from '@/components/portfolio-gallery-modal';
 
 // Tag styling helper for dynamic platform and category colors
 const getTagStyles = (tag: string, theme: 'dark' | 'light') => {
@@ -285,7 +286,10 @@ export default function HomePage() {
   const [activeTab, setActiveTab] = useState<'services' | 'portfolio' | 'coupons' | 'faq' | 'social'>('services');
 
   // Portfolio local filter state
-  const [portfolioFilter, setPortfolioFilter] = useState<'all' | 'store' | 'brand' | 'themes' | 'websites' | 'landing'>('all');
+  const [portfolioFilter, setPortfolioFilter] = useState<'all' | 'store' | 'brand' | 'themes' | 'websites' | 'landing' | 'marketing'>('all');
+
+  // In-site portfolio gallery modal state
+  const [galleryItem, setGalleryItem] = useState<{ title: string; images: { src: string; alt: string }[] } | null>(null);
 
   // Expanded FAQ items tracker (index-based)
   const [expandedFaqs, setExpandedFaqs] = useState<number[]>([]);
@@ -734,121 +738,282 @@ export default function HomePage() {
                   .filter((svc) => servicesFilter === 'all' || svc.category === servicesFilter)
                   .map((svc: ServiceItem) => {
                     const isExpanded = expandedServiceIds.includes(svc.id);
-                    const hasMore = svc.includes.length > 4;
-                    const visibleIncludes = isExpanded ? svc.includes : svc.includes.slice(0, 4);
-                    const hiddenCount = svc.includes.length - 4;
+                    const compactCopy: Record<string, { title: string; subtitle: string }> = {
+                      'svc-1': {
+                        title: 'بناء متجر إلكتروني',
+                        subtitle: 'متجر جاهز للبيع على سلة أو زد أو شوبفاي',
+                      },
+                      'svc-3': {
+                        title: 'الهوية البصرية والاستراتيجية',
+                        subtitle: 'هوية متكاملة لعلامتك مع خطة محتوى واضحة',
+                      },
+                      'svc-4': {
+                        title: 'أوصاف المنتجات لـ SEO',
+                        subtitle: 'صياغة بيعية ومهيأة لمحركات البحث لمنتجاتك',
+                      },
+                      'svc-5': {
+                        title: 'دعم وتشغيل المتجر',
+                        subtitle: 'متابعة يومية وتحديثات لمتجرك لمدة 30 يوم',
+                      },
+                      'svc-6': {
+                        title: 'تصميم 15 منشور سوشيال ميديا',
+                        subtitle: 'تصاميم احترافية متناسقة مع هوية علامتك',
+                      },
+                      'svc-7': {
+                        title: 'تصميم صفحة هبوط لمنتج',
+                        subtitle: 'صفحة مركزة لمنتج واحد أو حملة إعلانية',
+                      },
+                      'svc-8': {
+                        title: 'موقع تعريفي للشركات',
+                        subtitle: 'موقع احترافي يعرض خدمات شركتك ومشاريعها',
+                      },
+                      'svc-9': {
+                        title: 'إدارة حسابات السوشيال ميديا',
+                        subtitle: 'تخطيط وتصميم ونشر شهري لمنصتين',
+                      },
+                      'svc-10': {
+                        title: 'إعداد خطة تسويقية متكاملة',
+                        subtitle: 'خارطة طريق واضحة لنمو مبيعات مشروعك',
+                      },
+                    };
+
+                    const cardCopy = compactCopy[svc.id] ?? {
+                      title: svc.name,
+                      subtitle: svc.desc,
+                    };
+
+                    const isGreen = svc.stripeClass === 'green-stripe';
+                    const isAccent = !isGreen && (svc.featured || svc.stripeClass === 'accent-stripe');
+
+                    const accentTextClass = isGreen
+                      ? theme === 'dark' ? 'text-[#58D68D]' : 'text-[#1E8449]'
+                      : isAccent
+                        ? theme === 'dark' ? 'text-[#F2B8E1]' : 'text-[#9E3385]'
+                        : theme === 'dark' ? 'text-[#C9B8E8]' : 'text-[#5B438A]';
+
+                    const badgeToneClass = isGreen
+                      ? theme === 'dark'
+                        ? 'bg-[rgba(46,204,113,0.14)] border-[rgba(46,204,113,0.38)] text-[#82E0AA]'
+                        : 'bg-[rgba(39,174,96,0.1)] border-[rgba(39,174,96,0.32)] text-[#196F3D]'
+                      : isAccent
+                        ? theme === 'dark'
+                          ? 'bg-[rgba(201,127,181,0.16)] border-[rgba(228,165,208,0.4)] text-[#F7C6E8]'
+                          : 'bg-[rgba(184,77,159,0.1)] border-[rgba(184,77,159,0.32)] text-[#8F2676]'
+                        : theme === 'dark'
+                          ? 'bg-[rgba(169,144,212,0.16)] border-[rgba(196,179,227,0.4)] text-[#DCD0F2]'
+                          : 'bg-[rgba(126,104,171,0.1)] border-[rgba(126,104,171,0.32)] text-[#4E387A]';
+
+                    const detailsBtnClass = isGreen
+                      ? theme === 'dark'
+                        ? 'bg-[rgba(255,255,255,0.06)] border-[rgba(46,204,113,0.42)] text-[#F4F1FA] hover:bg-[rgba(46,204,113,0.14)]'
+                        : 'bg-[rgba(39,174,96,0.07)] border-[rgba(39,174,96,0.34)] text-[#191424] hover:bg-[rgba(39,174,96,0.12)]'
+                      : isAccent
+                        ? theme === 'dark'
+                          ? 'bg-[rgba(255,255,255,0.06)] border-[rgba(201,127,181,0.42)] text-[#F4F1FA] hover:bg-[rgba(201,127,181,0.16)]'
+                          : 'bg-[rgba(126,104,171,0.07)] border-[rgba(126,104,171,0.35)] text-[#191424] hover:bg-[rgba(184,77,159,0.1)]'
+                        : theme === 'dark'
+                          ? 'bg-[rgba(255,255,255,0.06)] border-[rgba(169,144,212,0.42)] text-[#F4F1FA] hover:bg-[rgba(169,144,212,0.16)]'
+                          : 'bg-[rgba(126,104,171,0.07)] border-[rgba(126,104,171,0.35)] text-[#191424] hover:bg-[rgba(126,104,171,0.12)]';
+
+                    const dividerClass = isGreen
+                      ? theme === 'dark' ? 'border-[rgba(46,204,113,0.28)]' : 'border-[rgba(39,174,96,0.22)]'
+                      : isAccent
+                        ? theme === 'dark' ? 'border-[rgba(201,127,181,0.28)]' : 'border-[rgba(126,104,171,0.22)]'
+                        : theme === 'dark' ? 'border-[rgba(169,144,212,0.28)]' : 'border-[rgba(126,104,171,0.22)]';
+
+                    const labelLineClass = isGreen
+                      ? theme === 'dark' ? 'bg-[rgba(46,204,113,0.28)]' : 'bg-[rgba(39,174,96,0.24)]'
+                      : isAccent
+                        ? theme === 'dark' ? 'bg-[rgba(228,165,208,0.28)]' : 'bg-[rgba(184,77,159,0.24)]'
+                        : theme === 'dark' ? 'bg-[rgba(196,179,227,0.28)]' : 'bg-[rgba(126,104,171,0.24)]';
 
                     return (
-                    <div
-                      key={svc.id}
-                      className={`svc-detail-card ${svc.featured ? 'featured' : ''}`}
-                      id={`svc-card-${svc.id}`}
-                      onMouseMove={(e) => {
-                        const rect = e.currentTarget.getBoundingClientRect();
-                        const x = e.clientX - rect.left;
-                        const y = e.clientY - rect.top;
-                        e.currentTarget.style.setProperty('--mx', `${x}px`);
-                        e.currentTarget.style.setProperty('--my', `${y}px`);
-                      }}
-                    >
-                      <div className={`svc-stripe ${svc.stripeClass || (svc.featured ? 'accent-stripe' : '')}`} />
-                      <div className="svc-detail-header">
-                        <div className={`svc-detail-icon-wrap ${svc.iconClass || (svc.featured ? 'accent-icon' : '')} flex items-center justify-center text-[#A990D4]`}>
-                          {renderServiceIcon(svc.id, "w-5 h-5")}
-                        </div>
-                        <div className={`svc-detail-badge ${svc.badgeClass || (svc.featured ? 'hot' : '')}`}>
-                          {svc.duration}
-                        </div>
-                      </div>
+                      <div
+                        key={svc.id}
+                        className={`svc-detail-card ${svc.featured ? 'featured' : ''}`}
+                        id={`svc-card-${svc.id}`}
+                        data-expanded={isExpanded ? 'true' : 'false'}
+                        onMouseMove={(e) => {
+                          const rect = e.currentTarget.getBoundingClientRect();
+                          const x = e.clientX - rect.left;
+                          const y = e.clientY - rect.top;
+                          e.currentTarget.style.setProperty('--mx', `${x}px`);
+                          e.currentTarget.style.setProperty('--my', `${y}px`);
+                        }}
+                      >
+                        <div className={`svc-stripe ${svc.stripeClass || (svc.featured ? 'accent-stripe' : '')}`} />
 
-                      <div className="svc-detail-body">
-                        <span className="svc-detail-num">{svc.num}</span>
-                        <h3 className="svc-detail-name" dangerouslySetInnerHTML={{ __html: svc.name.replace('بناء متجر', 'بناء متجر<br>').replace('تحسين معدل', 'تحسين معدل<br>').replace('باقة الهوية', 'باقة الهوية<br>').replace('وصف منتجات', 'وصف منتجات<br>').replace('إدارة متجرك', 'إدارة متجرك<br>').replace('تصميم 15', 'تصميم 15<br>').replace('تصميم موقع تعريفي', 'تصميم موقع<br>تعريفي').replace('إدارة حسابات', 'إدارة حسابات<br>').replace('إعداد خطة', 'إعداد خطة<br>') }} />
-                        <p className="svc-detail-desc">{svc.desc}</p>
-                        
-                        <div className={`includes-label ${svc.labelClass || ''}`}>ماذا تشمل الخدمة</div>
-                        <ul className={`includes-list ${svc.listClass || (svc.featured ? 'accent-list' : '')}`}>
-                          {visibleIncludes.map((inc, index) => (
-                            <li key={index}>{inc}</li>
-                          ))}
-                        </ul>
+                        <div className="p-5 flex flex-col gap-4" dir="rtl">
+                          {/* 1. الأيقونة */}
+                          <div className="flex items-start justify-start">
+                            <div
+                              className={`svc-detail-icon-wrap ${svc.iconClass || (svc.featured ? 'accent-icon' : '')} flex items-center justify-center ${accentTextClass}`}
+                            >
+                              {renderServiceIcon(svc.id, "w-6 h-6")}
+                            </div>
+                          </div>
 
-                        {hasMore && (
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              toggleServiceDetails(svc.id);
-                            }}
-                            aria-expanded={isExpanded}
-                            id={`btn-toggle-svc-details-${svc.id}`}
-                            className="inline-flex items-center gap-1.5 self-start mb-3.5 text-[12.5px] font-semibold text-[var(--pur-light)] hover:text-[var(--accent)] transition-colors cursor-pointer bg-transparent border-0 p-0"
-                          >
-                            <span>{isExpanded ? 'إخفاء التفاصيل' : `التفاصيل (+${hiddenCount})`}</span>
-                            {isExpanded ? (
-                              <ChevronUp className="w-3.5 h-3.5" />
+                          {/* 2. العنوان + 3. سطر واحد */}
+                          <div className="flex flex-col gap-1.5">
+                            <h3
+                              className={`text-[21px] font-extrabold leading-snug m-0 ${
+                                theme === 'dark' ? 'text-[#F6F3FB]' : 'text-[#191424]'
+                              }`}
+                            >
+                              {cardCopy.title}
+                            </h3>
+                            <p
+                              className={`text-[15px] leading-relaxed m-0 ${
+                                theme === 'dark' ? 'text-[#D6CFE3]' : 'text-[#3B334B]'
+                              }`}
+                            >
+                              {cardCopy.subtitle}
+                            </p>
+                          </div>
+
+                          {/* 4. السعر + المدة */}
+                          <div className="flex flex-wrap items-center justify-between gap-2.5 pt-1">
+                            {svc.price != null ? (
+                              <div className="flex flex-wrap items-baseline gap-1.5 leading-tight">
+                                <span
+                                  className={`text-[15px] font-medium ${
+                                    theme === 'dark' ? 'text-[#E2DCF0]' : 'text-[#2B2438]'
+                                  }`}
+                                >
+                                  يبدأ من
+                                </span>
+                                <span
+                                  className={`text-[26px] font-extrabold tracking-tight leading-none tabular-nums ${accentTextClass}`}
+                                >
+                                  {svc.price.toLocaleString('en-US')}
+                                </span>
+                                <span
+                                  className={`text-[15px] font-medium ${
+                                    theme === 'dark' ? 'text-[#E2DCF0]' : 'text-[#2B2438]'
+                                  }`}
+                                >
+                                  ريالاً
+                                </span>
+                                {svc.priceSuffix && (
+                                  <span
+                                    className={`text-[15px] font-medium whitespace-nowrap ${
+                                      theme === 'dark' ? 'text-[#D6CFE3]' : 'text-[#3B334B]'
+                                    }`}
+                                  >
+                                    {svc.priceSuffix}
+                                  </span>
+                                )}
+                              </div>
                             ) : (
-                              <ChevronDown className="w-3.5 h-3.5" />
-                            )}
-                          </button>
-                        )}
-
-                        <div className="suitable-label">مناسب لـ</div>
-                        <div className="suitable-tags">
-                          {svc.suitable.map((tag, index) => (
-                            <span key={index} className="suitable-tag">{tag}</span>
-                          ))}
-                        </div>
-                      </div>
-
-                      <div className="svc-detail-footer flex flex-wrap items-center justify-between gap-3 mt-4" dir="rtl">
-                        <div className="min-w-0 flex flex-col gap-0.5">
-                          <span className="text-[11px] text-[var(--muted)] font-semibold leading-tight">
-                            السعر
-                          </span>
-                          {svc.price != null ? (
-                            <div className="flex flex-wrap items-baseline gap-x-1 gap-y-0.5 leading-tight">
-                              <span className="text-[11.5px] font-medium text-[var(--muted)]">
-                                يبدأ من
+                              <span className={`text-[16px] font-bold leading-snug ${accentTextClass}`}>
+                                حسب نطاق العمل
                               </span>
-                              <span
-                                className={`text-[21px] sm:text-[22px] font-extrabold tracking-tight leading-none tabular-nums ${
-                                  svc.priceClass === 'green-price'
-                                    ? 'text-[var(--green)]'
-                                    : 'text-[var(--pur-light)]'
+                            )}
+
+                            <span
+                              className={`inline-flex items-center px-3 py-1 rounded-full text-[15px] font-semibold border whitespace-nowrap ${badgeToneClass}`}
+                            >
+                              {svc.duration}
+                            </span>
+                          </div>
+
+                          {/* 5. زر «اطلب الآن» وبجانبه زر «التفاصيل» */}
+                          <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                            <button
+                              type="button"
+                              className="wa-btn flex-1 justify-center !text-[15px] !py-2.5 !px-4 whitespace-nowrap cursor-pointer border-0"
+                              id={`btn-order-svc-${svc.id}`}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                openOrderModal(svc.id);
+                              }}
+                            >
+                              {renderWaIcon()}
+                              اطلب الآن
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                toggleServiceDetails(svc.id);
+                              }}
+                              aria-expanded={isExpanded}
+                              id={`btn-toggle-svc-details-${svc.id}`}
+                              className={`inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-[10px] border text-[15px] font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${detailsBtnClass}`}
+                            >
+                              <span>{isExpanded ? 'إخفاء التفاصيل' : 'التفاصيل'}</span>
+                              {isExpanded ? (
+                                <ChevronUp className="w-4 h-4 shrink-0" />
+                              ) : (
+                                <ChevronDown className="w-4 h-4 shrink-0" />
+                              )}
+                            </button>
+                          </div>
+
+                          {/* التفاصيل المفتوحة داخل البطاقة */}
+                          {isExpanded && (
+                            <div className={`pt-4 mt-1 border-t flex flex-col gap-4 ${dividerClass}`}>
+                              <p
+                                className={`text-[15px] leading-[1.75] m-0 ${
+                                  theme === 'dark' ? 'text-[#E6E0F2]' : 'text-[#2B2438]'
                                 }`}
                               >
-                                {svc.price.toLocaleString('en-US')}
-                              </span>
-                              <span className="text-[11.5px] font-medium text-[var(--text)] opacity-85">
-                                ريالاً
-                              </span>
-                              {svc.priceSuffix && (
-                                <span className="text-[11px] font-medium text-[var(--muted)] whitespace-nowrap">
-                                  {svc.priceSuffix}
-                                </span>
-                              )}
+                                {svc.desc}
+                              </p>
+
+                              <div>
+                                <div className={`text-[15px] font-bold mb-2.5 flex items-center gap-2 ${accentTextClass}`}>
+                                  <span>ماذا تشمل الخدمة</span>
+                                  <span className={`flex-1 h-px ${labelLineClass}`} />
+                                </div>
+                                <ul className="list-none p-0 m-0 flex flex-col gap-2.5">
+                                  {svc.includes.map((inc, index) => (
+                                    <li
+                                      key={index}
+                                      className={`flex items-start gap-2.5 text-[15px] leading-[1.7] ${
+                                        theme === 'dark' ? 'text-[#F4F1FA]' : 'text-[#191424]'
+                                      }`}
+                                    >
+                                      <span
+                                        className={`shrink-0 mt-1 text-[12px] ${accentTextClass}`}
+                                        aria-hidden="true"
+                                      >
+                                        ✦
+                                      </span>
+                                      <span>{inc}</span>
+                                    </li>
+                                  ))}
+                                </ul>
+                              </div>
+
+                              <div>
+                                <div
+                                  className={`text-[15px] font-bold mb-2 ${
+                                    theme === 'dark' ? 'text-[#D6CFE3]' : 'text-[#3B334B]'
+                                  }`}
+                                >
+                                  مناسب لـ
+                                </div>
+                                <div className="flex flex-wrap gap-2">
+                                  {svc.suitable.map((tag, index) => (
+                                    <span
+                                      key={index}
+                                      className={`px-3 py-1 rounded-full text-[15px] font-medium border ${
+                                        theme === 'dark'
+                                          ? 'bg-[rgba(169,144,212,0.14)] border-[rgba(196,179,227,0.34)] text-[#EFEAF8]'
+                                          : 'bg-[rgba(126,104,171,0.09)] border-[rgba(126,104,171,0.28)] text-[#231D30]'
+                                      }`}
+                                    >
+                                      {tag}
+                                    </span>
+                                  ))}
+                                </div>
+                              </div>
                             </div>
-                          ) : (
-                            <span className="text-[var(--pur-light)] font-bold text-[13px] leading-normal">
-                              حسب نطاق العمل
-                            </span>
                           )}
                         </div>
-                        <button
-                          type="button"
-                          className="wa-btn whitespace-nowrap shrink-0 cursor-pointer border-0"
-                          id={`btn-order-svc-${svc.id}`}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            openOrderModal(svc.id);
-                          }}
-                        >
-                          {renderWaIcon()}
-                          اطلب الآن
-                        </button>
                       </div>
-                    </div>
                     );
                   })}
               </div>
@@ -978,64 +1143,6 @@ export default function HomePage() {
                 </div>
               </div>
 
-              {/* ── Testimonials: آراء العملاء ── */}
-              <div id="testimonials-section" className="mt-14 mb-10" dir="rtl">
-                <div className="section-header">
-                  <div className="section-dot" />
-                  <h2 className="section-title">آراء العملاء</h2>
-                  <div className="section-line" />
-                </div>
-
-                <div className="text-center mb-6 px-4">
-                  <p className="text-[12px] text-[var(--muted)] max-w-lg mx-auto leading-relaxed">
-                    تجارب مختارة توضح أسلوب العمل والنتائج — نماذج جاهزة للتحديث بآراء عملائك الفعلية في أي وقت.
-                  </p>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  {testimonials.map((item) => (
-                    <div
-                      key={item.id}
-                      className={`rounded-2xl border p-5 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 ${
-                        theme === 'dark'
-                          ? 'bg-[#13111A]/90 border-[rgba(126,104,171,0.18)] hover:border-[rgba(201,127,181,0.35)]'
-                          : 'bg-white border-[rgba(126,104,171,0.16)] shadow-sm hover:border-[rgba(201,127,181,0.45)]'
-                      }`}
-                    >
-                      <div>
-                        <div className="flex items-center justify-between gap-2 mb-3">
-                          <div className="flex items-center gap-0.5 text-[#F5B942]">
-                            {Array.from({ length: item.rating }).map((_, idx) => (
-                              <Star key={idx} className="w-3.5 h-3.5 fill-current" />
-                            ))}
-                          </div>
-                          <span className="text-[10px] font-semibold text-[#C97FB5] bg-[rgba(201,127,181,0.1)] border border-[rgba(201,127,181,0.2)] px-2 py-0.5 rounded-full">
-                            {item.service}
-                          </span>
-                        </div>
-                        <p className="text-[12.5px] leading-relaxed text-[var(--text)] opacity-90 mb-4">
-                          &laquo;{item.quote}&raquo;
-                        </p>
-                      </div>
-
-                      <div className="flex items-center gap-3 pt-3 border-t border-[var(--border)]">
-                        <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#7E68AB]/30 to-[#C97FB5]/30 border border-[rgba(201,127,181,0.25)] flex items-center justify-center text-[11px] font-bold text-[var(--pur-light)] shrink-0">
-                          {item.initials}
-                        </div>
-                        <div className="min-w-0">
-                          <div className="text-[12.5px] font-bold text-[var(--text)] truncate">
-                            {item.name}
-                          </div>
-                          <div className="text-[10.5px] text-[var(--muted)] truncate">
-                            {item.role}
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
               {/* Consultation CTA block */}
               <div className="cta-section grid grid-cols-1 md:grid-cols-[1fr_auto] gap-6 items-center text-center md:text-right">
                 <div className="flex flex-col items-center md:items-start">
@@ -1161,6 +1268,13 @@ export default function HomePage() {
                 >
                   هويات وتصاميم
                 </button>
+                <button
+                  className={`tab ${portfolioFilter === 'marketing' ? 'active' : ''}`}
+                  onClick={() => setPortfolioFilter('marketing')}
+                  id="tab-filter-marketing"
+                >
+                  تسويق وسوشل ميديا
+                </button>
               </div>
 
               <div className="portfolio-grid" id="portfolioGrid">
@@ -1244,6 +1358,7 @@ export default function HomePage() {
 
                     {portfolioItems
                       .filter((item: PortfolioItem) => {
+                        if (item.hidden) return false;
                         if (portfolioFilter === 'all') {
                           return !['themes', 'posts', 'banners'].includes(item.cat);
                         }
@@ -1261,13 +1376,18 @@ export default function HomePage() {
                           id={`port-card-${item.id}`}
                         >
                           <div className={`stripe ${['brand'].includes(item.cat) ? 'accent' : ''}`} />
-                          <LazyPortMock mockType={item.mockType} wide={item.wide}>
+                          <LazyPortMock mockType={item.mockType} wide={item.wide} aspectRatio={item.aspectRatio}>
                             {item.customMockUp}
                           </LazyPortMock>
                           <div className="port-body flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                             <div className="flex-1">
                               <div className="port-type">{item.type}</div>
                               <div className="port-name">{item.name}</div>
+                              {item.desc && (
+                                <p className="text-[12.5px] leading-relaxed text-[var(--muted)] mt-1.5 mb-2.5 max-w-2xl">
+                                  {item.desc}
+                                </p>
+                              )}
                               {item.status && (
                                 <div className="text-[#EF4444] text-[11.5px] font-bold mt-1.5 mb-2 flex items-center gap-1.5" dir="rtl">
                                   <span className="w-1.5 h-1.5 rounded-full bg-[#EF4444] animate-ping" />
@@ -1326,6 +1446,27 @@ export default function HomePage() {
                                 <ExternalLink className="w-3.5 h-3.5" />
                                 <span>معاينة</span>
                               </a>
+                            )}
+                            {item.galleryImages && item.galleryImages.length > 0 && (
+                              <button
+                                type="button"
+                                id={`btn-gallery-${item.id}`}
+                                className={`mt-1 sm:mt-0 flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-[12.5px] font-bold transition-all hover:opacity-95 shadow-md active:scale-95 text-center shrink-0 cursor-pointer border-0 ${
+                                  theme === 'dark'
+                                    ? 'bg-gradient-to-r from-[#C97FB5] to-[#E4A5D0] text-[#0C0B10] shadow-[rgba(201,127,181,0.15)]'
+                                    : 'bg-gradient-to-r from-[#B84D9F] to-[#C97FB5] text-white shadow-[rgba(184,77,159,0.15)]'
+                                }`}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setGalleryItem({
+                                    title: item.name,
+                                    images: item.galleryImages!,
+                                  });
+                                }}
+                              >
+                                <ImageIcon className="w-3.5 h-3.5" />
+                                <span>شوف التصاميم</span>
+                              </button>
                             )}
                           </div>
                         </motion.div>
@@ -2110,6 +2251,15 @@ export default function HomePage() {
         onClose={() => setIsOrderModalOpen(false)}
         services={services}
         initialServiceId={orderInitialServiceId}
+        theme={theme}
+      />
+
+      {/* Portfolio Designs Gallery Modal */}
+      <PortfolioGalleryModal
+        isOpen={!!galleryItem}
+        onClose={() => setGalleryItem(null)}
+        title={galleryItem?.title ?? ''}
+        images={galleryItem?.images ?? []}
         theme={theme}
       />
 

@@ -6,12 +6,14 @@ interface LazyPortMockProps {
   children: React.ReactNode;
   mockType: string;
   wide?: boolean;
+  aspectRatio?: string;
 }
 
 export const LazyPortMock: React.FC<LazyPortMockProps> = ({ 
   children, 
   mockType, 
-  wide 
+  wide,
+  aspectRatio
 }) => {
   const [isInView, setIsInView] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -42,7 +44,7 @@ export const LazyPortMock: React.FC<LazyPortMockProps> = ({
       className={`port-mock mock-${mockType} transition-all duration-[750ms] ease-out ${
         isInView ? 'opacity-100 translate-y-0 scale-100 blur-0' : 'opacity-0 translate-y-6 scale-[0.98] blur-[2px]'
       }`}
-      style={wide ? { aspectRatio: '16/7' } : {}}
+      style={aspectRatio ? { aspectRatio } : wide ? { aspectRatio: '16/7' } : {}}
     >
       {isInView ? children : null}
     </div>

@@ -26,16 +26,20 @@ export interface ServiceItem {
 
 export interface PortfolioItem {
   id: string;
-  cat: 'store' | 'brand' | 'posts' | 'banners' | 'themes' | 'websites' | 'landing';
+  cat: 'store' | 'brand' | 'posts' | 'banners' | 'themes' | 'websites' | 'landing' | 'marketing';
   type: string;
   name: string;
+  desc?: string;
   tags: string[];
-  mockType: 'store' | 'brand' | 'posts' | 'banners' | 'themes' | 'websites' | 'landing';
+  mockType: 'store' | 'brand' | 'posts' | 'banners' | 'themes' | 'websites' | 'landing' | 'marketing';
   wide?: boolean;
   customMockUp?: React.ReactNode;
   buyUrl?: string;
   previewUrl?: string;
+  galleryImages?: { src: string; alt: string }[];
   status?: string;
+  hidden?: boolean;
+  aspectRatio?: string;
 }
 
 export interface FaqItem {
@@ -52,14 +56,4 @@ export interface CouponItem {
   subMarketer?: string;
   status: 'active' | 'inactive';
   link: string;
-}
-
-export interface TestimonialItem {
-  id: string;
-  name: string;
-  role: string;
-  service: string;
-  quote: string;
-  rating: number;
-  initials: string;
 }
