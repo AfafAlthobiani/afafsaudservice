@@ -1273,7 +1273,7 @@ export default function HomePage() {
                   onClick={() => setPortfolioFilter('marketing')}
                   id="tab-filter-marketing"
                 >
-                  تسويق وسوشل ميديا
+                  تصميم وتأسيس السوشل ميديا
                 </button>
               </div>
 

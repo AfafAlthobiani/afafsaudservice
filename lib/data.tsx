@@ -262,10 +262,10 @@ export const portfolioItems: PortfolioItem[] = [
   {
     id: 'port-sparkmate-social',
     cat: 'marketing',
-    type: 'تسويق وسوشل ميديا',
+    type: 'تصميم وتأسيس السوشل ميديا',
     name: 'إدارة السوشل ميديا لشركة رفيق اللمعة | SparkMate',
     desc: 'مسؤولة عن إدارة حسابات التواصل وتصميم المنشورات والستوري وأغلفة الهايلايت',
-    tags: ['إدارة حسابات', 'تصميم منشورات', 'ستوري وهايلايت'],
+    tags: ['انستقرام', 'تصميم وتأسيس السوشل ميديا', 'إدارة حسابات'],
     mockType: 'marketing',
     wide: true,
     aspectRatio: '16/9',
@@ -621,26 +621,7 @@ export const portfolioItems: PortfolioItem[] = [
       </div>
     )
   },
-  {
-    id: 'port-15',
-    cat: 'websites',
-    type: 'موقع تعريفي متكامل',
-    name: 'الموقع الرسمي لمكتب الرواد للمحاماة والاستشارات القانونية',
-    tags: ['صفحة رئيسية', 'باقة خدمات', 'استمارة تواصل'],
-    mockType: 'websites',
-    previewUrl: 'https://al-ruwad-law.vercel.app',
-    customMockUp: (
-      <div className="port-mock-inner !p-0 w-full h-full overflow-hidden relative">
-        <Image 
-          src="https://i.imgur.com/Ucv9ZHJ.png" 
-          alt="الموقع الرسمي لمكتب الرواد للمحاماة والاستشارات القانونية" 
-          fill
-          className="object-cover select-none object-center transition-all duration-500 hover:scale-105" 
-          referrerPolicy="no-referrer"
-        />
-      </div>
-    )
-  },
+
   {
     id: 'port-16',
     cat: 'websites',
